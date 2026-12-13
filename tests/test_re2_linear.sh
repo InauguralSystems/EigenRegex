@@ -9,19 +9,9 @@ trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 mkdir "$tmp" || exit 1
 fail=0
 
+source tests/cachegrind_ir.sh || exit 1
 ir_run() {
-    mode=$1 row=$2 size=$3 tag=$4
-    out="$tmp/$tag.out"
-    log="$tmp/$tag.log"
-    valgrind --tool=cachegrind --cachegrind-out-file="$out" --log-file="$log" \
-        "$EIGS" tests/test_re2_linear.eigs "$mode" "$row" "$size" >"$tmp/$tag.stdout" 2>&1
-    rc=$?
-    cat "$tmp/$tag.stdout" >&2
-    if [ "$rc" -ne 0 ] || grep -q 'FAIL' "$tmp/$tag.stdout"; then
-        echo "measurement row=$row size=$size mode=$mode FAIL" >&2
-        return 1
-    fi
-    awk '/^summary:/ { print $2; found=1 } END { if (!found) exit 1 }' "$out"
+    cachegrind_ir "$tmp/$4" "$EIGS" "$1" "$2" "$3"
 }
 
 echo "Cachegrind Ir gate: delta = Ir(CALL) - Ir(BASE); limits 1.70 <= doubling ratio <= 2.35"

@@ -35,6 +35,12 @@ else
 fi
 
 echo "---"
+if ! EIGENSCRIPT="$EIGS" bash tests/test_cachegrind_ir.sh; then
+    echo "FAIL: test_cachegrind_ir.sh"
+    fail=1
+fi
+
+echo "---"
 # Issue #35/#51 pathological Pike-VM scaling gate (Cachegrind Ir).
 out=$(EIGENSCRIPT="$EIGS" bash tests/test_re2_linear.sh 2>&1); rc=$?
 printf '%s\n' "$out"
