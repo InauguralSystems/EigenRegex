@@ -8,19 +8,9 @@ trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 mkdir "$tmp" || exit 1
 fail=0
 
+source "$ROOT/tests/cachegrind_ir.sh" || exit 1
 ir_run() {
-    dir=$1 mode=$2 row=$3 size=$4 tag=$5
-    out="$tmp/$tag.out"
-    log="$tmp/$tag.log"
-    (cd "$dir" && valgrind --tool=cachegrind --cachegrind-out-file="$out" \
-        --log-file="$log" "$EIGS" tests/test_re2_linear.eigs "$mode" "$row" "$size") \
-        >"$tmp/$tag.stdout" 2>&1
-    rc=$?
-    if [ "$rc" -ne 0 ] || grep -q 'FAIL' "$tmp/$tag.stdout"; then
-        cat "$tmp/$tag.stdout" >&2
-        return 1
-    fi
-    awk '/^summary:/ { print $2; found=1 } END { if (!found) exit 1 }' "$out"
+    (cd "$1" && cachegrind_ir "$tmp/$5" "$EIGS" "$2" "$3" "$4")
 }
 
 linear_ratios() {

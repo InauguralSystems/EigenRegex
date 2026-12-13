@@ -1,0 +1,1 @@
+- The linearity and mutation checks now measure the runtime when a launcher records its exit status. They reject missing or ambiguous Cachegrind measurements.
