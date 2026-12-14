@@ -101,7 +101,7 @@ check of ["hl_view shows the test text", hv.text, "aabc abc axc"]
 
 # ---- step view starts at step 1 and highlights active pcs ----
 stl is T.step_lb
-got_prefix is substr of [stl.text, 0, 7]
+got_prefix is stl.text[:min of [7, len of stl.text]]
 check of ["step label starts at step 1", got_prefix, "step 1/"]
 pv is T.prog_view
 pvs is pv.spans
@@ -148,13 +148,13 @@ check of ["active regex theme keys restyle emitted spans", themed_colors_ok, 1]
 # ---- clicking > advances the step ----
 ui_dispatch of [T.root, {"type": "mousedown", "button": 1, "x": 60, "y": 250}]
 ui_dispatch of [T.root, {"type": "mouseup", "button": 1, "x": 60, "y": 250}]
-got_prefix is substr of [stl.text, 0, 7]
+got_prefix is stl.text[:min of [7, len of stl.text]]
 check of ["next button advances to step 2", got_prefix, "step 2/"]
 
 # ---- clicking < steps back ----
 ui_dispatch of [T.root, {"type": "mousedown", "button": 1, "x": 16, "y": 250}]
 ui_dispatch of [T.root, {"type": "mouseup", "button": 1, "x": 16, "y": 250}]
-got_prefix is substr of [stl.text, 0, 7]
+got_prefix is stl.text[:min of [7, len of stl.text]]
 check of ["prev button returns to step 1", got_prefix, "step 1/"]
 
 # ---- typing in the pattern re-evaluates live ----

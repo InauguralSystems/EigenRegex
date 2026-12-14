@@ -11,7 +11,7 @@ define make_as(n) as:
     local s is ""
     loop while (len of s) < n:
         s is s + s + "a"
-    return substr of [s, 0, n]
+    return s[:n]
 
 prog is regex.re_compile of "a*b"
 
