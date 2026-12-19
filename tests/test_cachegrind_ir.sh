@@ -24,9 +24,14 @@ direct=$(cachegrind_ir "$tmp/direct" "$RUNTIME" CALL 0 128)
 export ACTION=single
 wrapped=$(cachegrind_ir "$tmp/wrapped" "$tmp/launcher" CALL 0 128)
 test "$(cat "$RECEIPT")" = "tests/test_re2_linear.eigs CALL 0 128 rc=0"
-# Same tolerance as the A/A check in test_re2_linear.sh.
+# The launcher runs the VM under bash, so the two runs see different
+# environments (SHLVL, _, ACTION), and the VM's Ir moves by up to about
+# 0.02% with the environment's layout on EigenScript 0.49. Allow 0.05%:
+# this check proves the right profile is picked, which a wrong pick (the
+# shell's counts) misses by orders of magnitude. The same-environment A/A
+# in test_re2_linear.sh keeps its 0.01%.
 diff=$((direct > wrapped ? direct - wrapped : wrapped - direct))
-if (( diff * 10000 > direct )); then
+if (( diff * 2000 > direct )); then
     echo "Cachegrind counts differ: direct=$direct wrapped=$wrapped" >&2
     exit 1
 fi

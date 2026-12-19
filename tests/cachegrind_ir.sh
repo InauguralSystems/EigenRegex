@@ -5,9 +5,14 @@ cachegrind_ir() {
     local program=tests/test_re2_linear.eigs file cmd exe magic selected=
     local suffix=" $program $mode $row $size"
 
+    # EigenScript 0.49 draws a random hash key per process, which moves Ir
+    # by about 0.05% from run to run. Pin it so the A/A gates compare equal
+    # counts. Older runtimes ignore the variable. A caller's own pin wins.
+    local hash_key=${EIGS_HASH_KEY:-0123456789abcdef0123456789abcdef}
+
     # A caller can put a script on PATH that records the interpreter's exit
     # status. Follow its execs without mixing the shell's counts into the VM.
-    if ! valgrind --tool=cachegrind --trace-children=yes \
+    if ! EIGS_HASH_KEY=$hash_key valgrind --tool=cachegrind --trace-children=yes \
         --cachegrind-out-file="$prefix.%p.out" --log-file="$prefix.%p.log" \
         "$runtime" "$program" "$mode" "$row" "$size" >"$prefix.stdout" 2>&1 ||
         grep -q 'FAIL' "$prefix.stdout" ||
