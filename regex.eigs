@@ -1281,8 +1281,8 @@ define _utf8_bytes(cp) as:
 define _ensure_case_tables(_) as:
     if _case_scalar_tables != null:
         return null
-    # EigenScript#1873 still compiles this literal target eagerly, but its data
-    # is evaluated and retained only on the first ignore-case compilation.
+    # The import-time observer scan can read this source. The first
+    # ignore-case compilation loads and retains the tables (#66).
     _case_scalar_tables is load_file of "unicode_casefold.eigs"
     _case_folds is []
     _case_byte_tables is []
